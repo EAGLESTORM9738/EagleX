@@ -1,12 +1,12 @@
 from .ANSI_COLORS import ANSI; C = ANSI()
 from .MODULES import IMPORT; M = IMPORT()
 
-from EagleX.Utils.Files_Check import __version__
+from ApkPatcher.Utils.Files_Check import __version__
 
 
 Tag = f"\n{C.CC}————|———————|————{C.G}•❀ {C.OG}Tag {C.G}❀•{C.CC}————|———————|————\n"
 
-FE = f"{C.P}\n   |\n   ╰{C.CC}┈{C.OG}➢ {C.G}EagleX"
+FE = f"{C.P}\n   |\n   ╰{C.CC}┈{C.OG}➢ {C.G}ApkPatcher"
 
 EX = f"{FE} -i Your_Apk_Path.apk {C.OG}"
 
@@ -43,7 +43,7 @@ class CustomArgumentParser(M.argparse.ArgumentParser):
 
         super().print_help()
 
-        print(f"\n{C.INFO} EagleX Default Patch is VPN & SSL Bypass, Show Other Patch Flags List with: {C.G}EagleX -O{C.C}\n")
+        print(f"\n{C.INFO} ApkPatcher Default Patch is VPN & SSL Bypass, Show Other Patch Flags List with: {C.G}ApkPatcher -O{C.C}\n")
 
     # ---------------- Other Patch ----------------
     def Other_Patch(self):
@@ -59,6 +59,7 @@ class CustomArgumentParser(M.argparse.ArgumentParser):
   -l, {C.C}--Load_Modules    {C.Y} ➸ {C.G}Path of Xposed & LSP Module {C.P}( Currently Not Supported XSharedPreferences Module ) {C.OG}
   -p, {C.C}--Pairip          {C.Y} ➸ {C.G}Pairip CERT SSL Bypass {C.OG}
   -P, {C.C}--Purchase        {C.Y} ➸ {C.G}Purchase / Paid / Price {C.OG}
+  -fpub, {C.C}--Pubscale      {C.Y} ➸ {C.G}Pubscale Opener ( FreeCoin / WolfCash ) {C.OG}
   -r, {C.C}--Random_Info     {C.Y} ➸ {C.G}Fake Device Info {C.OG}
   -rmads, {C.C}--Remove_Ads  {C.Y} ➸ {C.G}Bypass Ads {C.OG}
   -rmss, {C.C}--Remove_SS    {C.Y} ➸ {C.G}Bypass Screenshot Restriction {C.OG}
@@ -131,7 +132,11 @@ class CustomArgumentParser(M.argparse.ArgumentParser):
 
 {Tag.replace("Tag", "Telegram / Plus Patch")}
 
-{C.INFO} Telegram / Plus Patch Flag: {C.OG}-t{EX}-t\n"""
+{C.INFO} Telegram / Plus Patch Flag: {C.OG}-t{EX}-t
+
+{Tag.replace("Tag", "Pubscale Patch")}
+
+{C.INFO} Pubscale bypass flag: {C.OG}-fpub{EX}-pub\n"""
             )
 
         else:
@@ -147,7 +152,7 @@ def parse_arguments():
         exit(CustomArgumentParser().Other_Patch())
 
     if any(arg.startswith('-') for arg in args):
-        parser = CustomArgumentParser(description=f'{C.C}EagleX v{__version__}')
+        parser = CustomArgumentParser(description=f'{C.C}ApkPatcher v{__version__}')
     else:
         parser = M.argparse.ArgumentParser()
 
@@ -251,6 +256,13 @@ def parse_arguments():
     parser.add_argument(
         '-P',
         '--Purchase',
+        action='store_true',
+        help=M.argparse.SUPPRESS
+    )
+
+    parser.add_argument(
+        '-fpub',
+        '--Pubscale',
         action='store_true',
         help=M.argparse.SUPPRESS
     )
