@@ -19,6 +19,7 @@ from EagleX.Patch.Flutter_SSL_Patch import Patch_Flutter_SSL
 from EagleX.Patch.AES import Copy_AES_Smali, Patch_Algorithm
 from EagleX.Patch.Pairip_CoreX import Check_CoreX, Hook_Core
 from EagleX.Patch.Manifest_Patch import Fix_Manifest, Patch_Manifest, Permission_Manifest
+from EagleX.Patch.Pubscale_Patch import apply_pubscale_patch
 
 import re
 
@@ -253,6 +254,10 @@ def EagleX_Main():
         Patch_Manifest(decompile_dir, manifest_path)
 
         Write_NSC(decompile_dir, isAPKEditor, args.CA_Certificate)
+
+    # ---------------- Pubscale Patch ----------------
+    if args.Pubscale:
+        apply_pubscale_patch(decompile_dir)
 
     # ---------------- Recompile APK ----------------
     Recompile_Apk(decompile_dir, apk_path, build_dir, isEmulator, isAPKEditor, Package_Name)
