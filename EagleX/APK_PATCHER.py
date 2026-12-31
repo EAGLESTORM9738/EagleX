@@ -1,4 +1,3 @@
-
 from .CLI import parse_arguments
 from .ANSI_COLORS import ANSI; C = ANSI()
 from .MODULES import IMPORT; M = IMPORT()
@@ -21,11 +20,14 @@ from EagleX.Patch.AES import Copy_AES_Smali, Patch_Algorithm
 from EagleX.Patch.Pairip_CoreX import Check_CoreX, Hook_Core
 from EagleX.Patch.Manifest_Patch import Fix_Manifest, Patch_Manifest, Permission_Manifest
 
+import re
+
+ANSI_RE = re.compile(r'\x1b\[[0-9;]*m')
+def _vlen(s): return len(ANSI_RE.sub('', s))
+
 
 def Clear():
     M.os.system('cls' if M.os.name == 'nt' else 'clear')
-
-
 Clear()
 
 
@@ -49,13 +51,7 @@ for module in required_modules:
 # ---------------- Check Dependencies ---------------
 def check_dependencies():
     try:
-        M.subprocess.run(
-            ['java', '-version'],
-            stdout=M.subprocess.PIPE,
-            stderr=M.subprocess.PIPE,
-            check=True,
-            text=True
-        )
+        M.subprocess.run(['java', '-version'], stdout=M.subprocess.PIPE, stderr=M.subprocess.PIPE, check=True, text=True)
     except (M.subprocess.CalledProcessError, FileNotFoundError):
         if M.os.name == 'posix':
             install_package('openjdk-17')
@@ -66,66 +62,71 @@ def check_dependencies():
                 f'\n{C.INFO} Verify Java Installation {C.G} java --version\n'
             )
 
-    if M.os.name == 'posix':
-        install_package('aapt2')
+    if M.os.name == 'posix': install_package('aapt2')
 
 
 # ---------------- Install Package ---------------
 def install_package(pkg):
     try:
-        result = M.subprocess.run(
-            ['pkg', 'list-installed'],
-            stdout=M.subprocess.PIPE,
-            stderr=M.subprocess.PIPE,
-            text=True
-        )
-
+        result = M.subprocess.run(['pkg', 'list-installed'], stdout=M.subprocess.PIPE, stderr=M.subprocess.PIPE, text=True)
         if pkg not in result.stdout:
             print(f"{C.S} Installing {C.E} {C.OG}➸❥ {C.G}{pkg}...\n")
             M.subprocess.check_call(['pkg', 'install', '-y', pkg])
             Clear()
-
     except (M.subprocess.CalledProcessError, Exception):
         exit(
             f"\n\n{C.ERROR} No Internet Connection.  ✘\n"
             f"\n{C.INFO} Internet Connection is Required to Installation  {C.G}pkg install {pkg}\n"
         )
 
-
 check_dependencies()
 
-F = FileCheck()
-F.Set_Path()
-F.F_D()
+F = FileCheck(); F.Set_Path(); F.F_D()
 
 
 # ---------------- EAGLEX Premium Banner ---------------
 def Show_Banner():
     Date = M.datetime.now().strftime('%d/%m/%y')
+    W = 63
 
-    logo = f"""
-{C.CC}╔═════════════════════════════════════════════════════════════╗
-{C.CC}║                                                             ║
-{C.OG}║   ███████╗ █████╗  ██████╗ ██╗     ███████╗██╗  ██╗        ║
-{C.OG}║   ██╔════╝██╔══██╗██╔════╝ ██║     ██╔════╝╚██╗██╔╝        ║
-{C.OG}║   █████╗  ███████║██║  ███╗██║     █████╗   ╚███╔╝         ║
-{C.OG}║   ██╔══╝  ██╔══██║██║   ██║██║     ██╔══╝   ██╔██╗         ║
-{C.OG}║   ███████╗██║  ██║╚██████╔╝███████╗███████╗██╔╝ ██╗        ║
-{C.OG}║   ╚══════╝╚═╝  ╚═╝ ╚═════╝ ╚══════╝╚══════╝╚═╝  ╚═╝        ║
-{C.CC}║                                                             ║
-{C.CC}║              {C.G}A P K   P A T C H E R   T O O L{C.CC}              ║
-{C.CC}║                                                             ║
-{C.CC}║       {C.Y}Version: {__version__}       {C.Y}Date: {Date}{C.CC}                 ║
-{C.CC}║                                                             ║
-{C.CC}╚═════════════════════════════════════════════════════════════╝
-{C.G}                 ✦ E A G L E X   T O O L ✦
-"""
+    def line(text=""):
+        pad = W - _vlen(text)
+        return f"{C.CC}║ {text}{' ' * max(pad - 1, 0)}{C.CC}║"
 
-    print(logo)
-    print(f"{C.CC}{'━' * 61}")
-    print(f"{C.G}  ➤ {C.C}Welcome to EagleX - Powerful APK Patching Toolkit")
-    print(f"{C.G}  ➤ {C.C}Developed for Android APK modification workflows")
-    print(f"{C.CC}{'━' * 61}\n")
+    art = [
+        f"{C.OG} ███████╗ █████╗  ██████╗ ██╗     ███████╗██╗  ██╗",
+        f"{C.OG} ██╔════╝██╔══██╗██╔════╝ ██║     ██╔════╝╚██╗██╔╝",
+        f"{C.OG} █████╗  ███████║██║  ███╗██║     █████╗   ╚███╔╝ ",
+        f"{C.OG} ██╔══╝  ██╔══██║██║   ██║██║     ██╔══╝   ██╔██╗ ",
+        f"{C.OG} ███████╗██║  ██║╚██████╔╝███████╗███████╗██╔╝ ██╗",
+        f"{C.OG} ╚══════╝╚═╝  ╚═╝ ╚═════╝ ╚══════╝╚══════╝╚═╝  ╚═╝",
+    ]
+
+    print()
+    print(f"{C.CC}╔{'═' * W}╗")
+    print(line())
+    print(line(f"{C.OG}▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄"))
+    print(line())
+    for a in art:
+        print(line(a))
+    print(line())
+    print(line(f"{C.OG}▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄"))
+    print(line())
+    print(line(f"           {C.G}✦  A P K   P A T C H E R   T O O L  ✦"))
+    print(line())
+    print(f"{C.CC}╚{'═' * W}╝")
+
+    title = f" E A G L E X   T O O L  {C.G}v{__version__} "
+    tlen = _vlen(title)
+    print(f"{C.G}        ╭{'─' * tlen}╮")
+    print(f"{C.G}        │{title}{C.G}│")
+    print(f"{C.G}        ╰{'─' * tlen}╯")
+
+    print(f"{C.CC}  ╭{'─' * 60}╮")
+    print(f"{C.CC}  │ {C.G}➤ {C.C}Welcome to EagleX — Powerful APK Patching Toolkit")
+    print(f"{C.CC}  │ {C.G}➤ {C.C}Developed for Android APK modification workflows")
+    print(f"{C.CC}  │ {C.G}➤ {C.Y}Build Date: {Date}")
+    print(f"{C.CC}  ╰{'─' * 60}╯\n")
 
 
 Show_Banner()
@@ -140,10 +141,7 @@ def Find_Smali_Folders(decompile_dir, isAPKEditor, isPine_Hook):
 
     if isPine_Hook:
 
-        classes_files = [
-            file for file in M.os.listdir(dex_path)
-            if file.startswith("classes") and file.endswith(".dex")
-        ]
+        classes_files = [file for file in M.os.listdir(dex_path) if file.startswith("classes") and file.endswith(".dex")]
 
         return f"classes{len(classes_files) + 1}.dex"
 
@@ -151,14 +149,7 @@ def Find_Smali_Folders(decompile_dir, isAPKEditor, isPine_Hook):
 
         prefix = "classes" if isAPKEditor else "smali_classes"
 
-        folders = sorted(
-            [
-                folder for folder in M.os.listdir(smali_path)
-                if folder == "smali" or folder.startswith(prefix)
-            ],
-            key=lambda x: int(x.split(prefix)[-1])
-            if x.split(prefix)[-1].isdigit() else 0
-        )
+        folders = sorted([folder for folder in M.os.listdir(smali_path) if folder == "smali" or folder.startswith(prefix)], key=lambda x: int(x.split(prefix)[-1]) if x.split(prefix)[-1].isdigit() else 0)
 
         return [M.os.path.join(smali_path, folder) for folder in folders]
 
@@ -167,11 +158,9 @@ def Find_Smali_Folders(decompile_dir, isAPKEditor, isPine_Hook):
 def EagleX_Main():
     args = parse_arguments()
     isCoreX = args.Hook_CoreX
-    isFlutter = args.Flutter
-    isPairip = args.Pairip
+    isFlutter = args.Flutter; isPairip = args.Pairip
     Skip_Patch = args.Skip_Patch if args.Skip_Patch else []
-    isAPKEditor = args.APKEditor
-    isEmulator = args.For_Emulator
+    isAPKEditor = args.APKEditor; isEmulator = args.For_Emulator
 
     if isEmulator:
         F.isEmulator()
@@ -187,12 +176,9 @@ def EagleX_Main():
             f"\n{C.ERROR} APK file '{apk_path}' not found.  ✘\n\n"
             f"\n{C.FYI}{C.G} Make Sure There Is 'No Extra Space' In The Folder/Apk Name In The Input Text. If Yes, Then Remove Extra Space & Correct It By Renaming It.\n"
         )
-
+    
     if args.CA_Certificate:
-        isCert = [
-            Cert for Cert in args.CA_Certificate
-            if not M.os.path.isfile(Cert)
-        ]
+        isCert = [Cert for Cert in args.CA_Certificate if not M.os.path.isfile(Cert)]
 
         if isCert:
             exit(f"\n{C.ERROR} Not exist: {', '.join(isCert)}\n")
@@ -200,17 +186,9 @@ def EagleX_Main():
     apk_path = Anti_Split(apk_path, args.Merge, isCoreX)
 
     # ---------------- Set All Paths Directory ----------------
-    decompile_dir = M.os.path.join(
-        M.os.path.expanduser("~"),
-        f"{M.os.path.splitext(M.os.path.basename(apk_path))[0]}_decompiled"
-    )
+    decompile_dir = M.os.path.join(M.os.path.expanduser("~"), f"{M.os.path.splitext(M.os.path.basename(apk_path))[0]}_decompiled")
 
-    build_dir = M.os.path.abspath(
-        M.os.path.join(
-            M.os.path.dirname(apk_path),
-            f"{M.os.path.splitext(M.os.path.basename(apk_path))[0]}_Patched.apk"
-        )
-    )
+    build_dir = M.os.path.abspath(M.os.path.join(M.os.path.dirname(apk_path), f"{M.os.path.splitext(M.os.path.basename(apk_path))[0]}_Patched.apk"))
 
     rebuild_dir = build_dir.replace('_Patched.apk', '_Patch.apk')
 
@@ -223,55 +201,21 @@ def EagleX_Main():
     start_time = M.time.time()
 
     # ---------------- Scan & Decompile APK ---------------
-    Package_Name, isFlutter_lib, isPairip_lib = Scan_Apk(
-        apk_path,
-        isFlutter,
-        isPairip
-    )
+    Package_Name, isFlutter_lib, isPairip_lib = Scan_Apk(apk_path, isFlutter, isPairip)
 
-    Decompile_Apk(
-        apk_path,
-        decompile_dir,
-        isEmulator,
-        isAPKEditor,
-        args.AES_Logs,
-        args.Algorithm,
-        args.Pine_Hook,
-        Package_Name
-    )
+    Decompile_Apk(apk_path, decompile_dir, isEmulator, isAPKEditor, args.AES_Logs, args.Algorithm, args.Pine_Hook, Package_Name)
 
-    smali_folders = Find_Smali_Folders(
-        decompile_dir,
-        isAPKEditor,
-        args.Pine_Hook
-    )
+    smali_folders = Find_Smali_Folders(decompile_dir, isAPKEditor, args.Pine_Hook)
 
     # ---------------- Pine Hook ----------------
     if args.Pine_Hook:
-        Pine_Hook_Patch(
-            decompile_dir,
-            isAPKEditor,
-            args.Load_Modules,
-            smali_folders
-        )
-
+        Pine_Hook_Patch(decompile_dir, isAPKEditor, args.Load_Modules, smali_folders)
     else:
         # ---------------- AES Logs Inject ----------------
         if args.AES_Logs or args.Algorithm:
-            Copy_AES_Smali(
-                decompile_dir,
-                smali_folders,
-                manifest_path,
-                args.AES_S,
-                args.Algorithm,
-                isAPKEditor
-            )
+            Copy_AES_Smali(decompile_dir, smali_folders, manifest_path, args.AES_S, args.Algorithm, isAPKEditor)
 
-            Permission_Manifest(
-                decompile_dir,
-                manifest_path,
-                isAPKEditor
-            )
+            Permission_Manifest(decompile_dir, manifest_path, isAPKEditor)
 
         # ---------------- Remove Ads ----------------
         if args.Remove_Ads:
@@ -283,139 +227,60 @@ def EagleX_Main():
 
         # ---------------- TG Patch ----------------
         if args.TG_Patch:
-            TG_Smali_Patch(
-                decompile_dir,
-                smali_folders,
-                isAPKEditor
-            )
+            TG_Smali_Patch(decompile_dir, smali_folders, isAPKEditor)
+
 
     # ---------------- Other Patch ----------------
-    if (
-        args.AES_Logs
-        or args.Algorithm
-        or args.Remove_Ads
-        or args.Random_Info
-        or args.Pine_Hook
-        or args.TG_Patch
-    ):
-        Fix_Manifest(
-            manifest_path,
-            args.Spoof_PKG,
-            args.Pine_Hook,
-            Package_Name
-        )
-
+    if args.AES_Logs or args.Algorithm or args.Remove_Ads or args.Random_Info or args.Pine_Hook or args.TG_Patch:
+        Fix_Manifest(manifest_path, args.Spoof_PKG, args.Pine_Hook, Package_Name)
     else:
         if isFlutter and isFlutter_lib:
             Patch_Flutter_SSL(decompile_dir, isAPKEditor)
 
         # ---------------- Smali Patching / Hook CoreX ----------------
-        if (
-            isCoreX
-            and isPairip
-            and isPairip_lib
-            and Check_CoreX(decompile_dir, isAPKEditor)
-        ):
+        if isCoreX and isPairip and isPairip_lib and Check_CoreX(decompile_dir, isAPKEditor):
             M.shutil.rmtree(decompile_dir)
             exit(1)
 
-        Smali_Patch(
-            decompile_dir,
-            smali_folders,
-            isAPKEditor,
-            args.CA_Certificate,
-            args.Android_ID,
-            isPairip,
-            isPairip_lib,
-            args.Spoof_PKG,
-            args.Purchase,
-            args.Remove_SS,
-            Skip_Patch,
-            args.Remove_USB,
-            isCoreX
-        )
+        Smali_Patch(decompile_dir, smali_folders, isAPKEditor, args.CA_Certificate, args.Android_ID, isPairip, isPairip_lib, args.Spoof_PKG, args.Purchase, args.Remove_SS, Skip_Patch, args.Remove_USB, isCoreX)
 
         if isCoreX and isPairip and isPairip_lib:
-            Hook_Core(
-                args.input,
-                decompile_dir,
-                isAPKEditor,
-                Package_Name
-            )
+            Hook_Core(args.input, decompile_dir, isAPKEditor, Package_Name)
 
         # ---------------- Patch Manifest & Write Network Config ----------------
-        Fix_Manifest(
-            manifest_path,
-            args.Spoof_PKG,
-            args.Pine_Hook,
-            Package_Name
-        )
+        Fix_Manifest(manifest_path, args.Spoof_PKG, args.Pine_Hook, Package_Name)
 
         Patch_Manifest(decompile_dir, manifest_path)
 
-        Write_NSC(
-            decompile_dir,
-            isAPKEditor,
-            args.CA_Certificate
-        )
+        Write_NSC(decompile_dir, isAPKEditor, args.CA_Certificate)
 
     # ---------------- Recompile APK ----------------
-    Recompile_Apk(
-        decompile_dir,
-        apk_path,
-        build_dir,
-        isEmulator,
-        isAPKEditor,
-        Package_Name
-    )
+    Recompile_Apk(decompile_dir, apk_path, build_dir, isEmulator, isAPKEditor, Package_Name)
 
     # ---------------- Fix CRC / Sign APK ----------------
     if not isCoreX and isPairip and isPairip_lib or args.unsigned_apk:
 
         if not isAPKEditor:
-            FixSigBlock(
-                decompile_dir,
-                apk_path,
-                build_dir,
-                rebuild_dir
-            )
+            FixSigBlock(decompile_dir, apk_path, build_dir, rebuild_dir);
 
-        CRC_Fix(
-            apk_path,
-            build_dir,
-            ["AndroidManifest.xml", ".dex"]
-        )
+        CRC_Fix(apk_path, build_dir, ["AndroidManifest.xml", ".dex"])
 
     else:
         Sign_APK(build_dir)
 
     if M.os.path.exists(build_dir):
-        print(
-            f'{C.S} Final APK {C.E} {C.G}︻デ═一 '
-            f'{C.Y}{build_dir} {C.G} ✔'
-        )
+        print(f'{C.S} Final APK {C.E} {C.G}︻デ═一 {C.Y}{build_dir} {C.G} ✔')
 
     print(f"\n{C.CC}{'_' * 61}\n")
 
     if not isCoreX and isPairip and isPairip_lib:
-        print(
-            f'\n{C.FYI}{C.C} This is Pairip Apk So U Install '
-            f'{C.G}( Keep Apk Without Sign ) {C.C}in VM / Multi_App\n'
-        )
+        print(f'\n{C.FYI}{C.C} This is Pairip Apk So U Install {C.G}( Keep Apk Without Sign ) {C.C}in VM / Multi_App\n')
 
-    print(
-        f'\n{C.S} Time Spent {C.E} {C.G}︻デ═一 '
-        f'{C.PN}{M.time.time() - start_time:.2f} '
-        f'{C.CC}Seconds {C.G} ✔\n'
-    )
+    print(f'\n{C.S} Time Spent {C.E} {C.G}︻デ═一 {C.PN}{M.time.time() - start_time:.2f} {C.CC}Seconds {C.G} ✔\n')
 
-    print(
-        f'\n🚩 {C.CC}࿗ {C.OG}Jai Shree Ram {C.CC}࿗ 🚩\n'
-        f'     🛕🛕🙏🙏🙏🛕🛕\n'
-    )
+    print(f'\n🚩 {C.CC}࿗ {C.OG}Jai Shree Ram {C.CC}࿗ 🚩\n     🛕🛕🙏🙏🙏🛕🛕\n')
 
     if M.os.name == 'posix':
         M.subprocess.run(['termux-wake-unlock'])
         exit(f"\n{C.X}{C.C} Releasing Wake Lock...\n")
-
     exit(0)
