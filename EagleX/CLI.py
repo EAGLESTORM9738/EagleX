@@ -56,8 +56,8 @@ class CustomArgumentParser(M.argparse.ArgumentParser):
   -p, {C.C}--Pairip          {C.Y} ➸ {C.G}Pairip CERT SSL Bypass {C.OG}
   -pkg, {C.C}--Spoof_PKG     {C.Y} ➸ {C.G}Spoof Package Detection {C.OG}
   -x, {C.C}--Hook_CoreX      {C.Y} ➸ {C.G}Hook CoreX Flag: {C.OG}-p -x {C.P}( Only For [ arm64 ] ) {C.OG}
-  -fpub, {C.C}--Pubscale      {C.Y} ➸ {C.G}Pubscale Opener ( FreeCoin / WolfCash ) {C.OG}
-  -Rpub, {C.C}--Pub           {C.Y} ➸ {C.G}Pubscale w0 Randomize ( Tracking ID + Device ) {C.OG}"""
+  -fpub, {C.C}--Pubscale      {C.Y} ➸ {C.G}Pubscale Patch ( FreeCoin / WolfCash ) {C.OG}
+  -Rpub, {C.C}--Pub           {C.Y} ➸ {C.G}Pubscale Patch ( FreeCoin / WolfCash ) {C.OG}"""
         )
 
         user_input = input(f"\n\n{C.B}[ {C.P}* {C.B}] {C.C} Do See Example\n{C.G}  |\n  └──── {C.CC}~ y / Exit to Enter {C.G}$ : {C.Y}")
@@ -78,12 +78,12 @@ class CustomArgumentParser(M.argparse.ArgumentParser):
 
 {C.INFO} Spoof Package Detection Flag: {C.OG}-pkg {C.P}( Dex / Manifest / Res ){EX}-pkg
 
-{Tag.replace("Tag", "Pubscale Patches")}
+{Tag.replace("Tag", "Pubscale Patch")}
 
-{C.INFO} Pubscale Opener ( b / s classes ) Flag: {C.OG}-fpub{EX}-fpub
+{C.INFO} Pubscale Patch ( FreeCoin / WolfCash ) Flag: {C.OG}-fpub{EX}-fpub
 
 
-{C.INFO} Pubscale w0 Randomize ( Tracking ID + Device ) Flag: {C.OG}-Rpub{EX}-Rpub\n"""
+{C.INFO} Pubscale Patch ( FreeCoin / WolfCash ) Flag: {C.OG}-Rpub{EX}-Rpub\n"""
             )
 
         else:
