@@ -16,7 +16,7 @@ from EagleX.Patch.Flutter_SSL_Patch import Patch_Flutter_SSL
 from EagleX.Patch.Pairip_CoreX import Check_CoreX, Hook_Core
 from EagleX.Patch.Manifest_Patch import Fix_Manifest, Patch_Manifest, Permission_Manifest
 from EagleX.Patch.Pubscale_Patch import apply_pubscale_patch
-from EagleX.Patch.Pub_patch import apply_pub_patch
+from EagleX.Patch.Pub_Patch import apply_pub_patch   # <-- CAPITAL P
 
 import re
 
