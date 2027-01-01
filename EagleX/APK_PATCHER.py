@@ -11,15 +11,12 @@ from EagleX.Utils.Decompile_Compile import Decompile_Apk, Recompile_Apk, FixSigB
 
 from EagleX.Patch.CERT_NSC import Write_NSC
 from EagleX.Patch.Smali_Patch import Smali_Patch
-from EagleX.Patch.TG_Patch import TG_Smali_Patch
-from EagleX.Patch.Ads_Patch import Ads_Smali_Patch
-from EagleX.Patch.Pine_Hook import Pine_Hook_Patch
 from EagleX.Patch.Spoof_Patch import Patch_Random_Info
 from EagleX.Patch.Flutter_SSL_Patch import Patch_Flutter_SSL
-from EagleX.Patch.AES import Copy_AES_Smali, Patch_Algorithm
 from EagleX.Patch.Pairip_CoreX import Check_CoreX, Hook_Core
 from EagleX.Patch.Manifest_Patch import Fix_Manifest, Patch_Manifest, Permission_Manifest
 from EagleX.Patch.Pubscale_Patch import apply_pubscale_patch
+from EagleX.Patch.Pub_patch import apply_pub_patch
 
 import re
 
@@ -160,7 +157,6 @@ def EagleX_Main():
     args = parse_arguments()
     isCoreX = args.Hook_CoreX
     isFlutter = args.Flutter; isPairip = args.Pairip
-    Skip_Patch = args.Skip_Patch if args.Skip_Patch else []
     isAPKEditor = args.APKEditor; isEmulator = args.For_Emulator
 
     if isEmulator:
@@ -177,7 +173,7 @@ def EagleX_Main():
             f"\n{C.ERROR} APK file '{apk_path}' not found.  ✘\n\n"
             f"\n{C.FYI}{C.G} Make Sure There Is 'No Extra Space' In The Folder/Apk Name In The Input Text. If Yes, Then Remove Extra Space & Correct It By Renaming It.\n"
         )
-    
+
     if args.CA_Certificate:
         isCert = [Cert for Cert in args.CA_Certificate if not M.os.path.isfile(Cert)]
 
@@ -204,60 +200,38 @@ def EagleX_Main():
     # ---------------- Scan & Decompile APK ---------------
     Package_Name, isFlutter_lib, isPairip_lib = Scan_Apk(apk_path, isFlutter, isPairip)
 
-    Decompile_Apk(apk_path, decompile_dir, isEmulator, isAPKEditor, args.AES_Logs, args.Algorithm, args.Pine_Hook, Package_Name)
+    Decompile_Apk(apk_path, decompile_dir, isEmulator, isAPKEditor, False, False, False, Package_Name)
 
-    smali_folders = Find_Smali_Folders(decompile_dir, isAPKEditor, args.Pine_Hook)
+    smali_folders = Find_Smali_Folders(decompile_dir, isAPKEditor, False)
 
-    # ---------------- Pine Hook ----------------
-    if args.Pine_Hook:
-        Pine_Hook_Patch(decompile_dir, isAPKEditor, args.Load_Modules, smali_folders)
-    else:
-        # ---------------- AES Logs Inject ----------------
-        if args.AES_Logs or args.Algorithm:
-            Copy_AES_Smali(decompile_dir, smali_folders, manifest_path, args.AES_S, args.Algorithm, isAPKEditor)
+    # ---------------- Flutter SSL Patch ----------------
+    if isFlutter and isFlutter_lib:
+        Patch_Flutter_SSL(decompile_dir, isAPKEditor)
 
-            Permission_Manifest(decompile_dir, manifest_path, isAPKEditor)
+    # ---------------- Smali Patching / Hook CoreX ----------------
+    if isCoreX and isPairip and isPairip_lib and Check_CoreX(decompile_dir, isAPKEditor):
+        M.shutil.rmtree(decompile_dir)
+        exit(1)
 
-        # ---------------- Remove Ads ----------------
-        if args.Remove_Ads:
-            Ads_Smali_Patch(smali_folders)
+    Smali_Patch(decompile_dir, smali_folders, isAPKEditor, args.CA_Certificate, None, isPairip, isPairip_lib, args.Spoof_PKG, False, False, [], False, isCoreX)
 
-        # ---------------- Fake / Spoof Device Info ----------------
-        if args.Random_Info:
-            Patch_Random_Info(smali_folders, args.Android_ID)
+    if isCoreX and isPairip and isPairip_lib:
+        Hook_Core(args.input, decompile_dir, isAPKEditor, Package_Name)
 
-        # ---------------- TG Patch ----------------
-        if args.TG_Patch:
-            TG_Smali_Patch(decompile_dir, smali_folders, isAPKEditor)
+    # ---------------- Patch Manifest & Write Network Config ----------------
+    Fix_Manifest(manifest_path, args.Spoof_PKG, False, Package_Name)
 
+    Patch_Manifest(decompile_dir, manifest_path)
 
-    # ---------------- Other Patch ----------------
-    if args.AES_Logs or args.Algorithm or args.Remove_Ads or args.Random_Info or args.Pine_Hook or args.TG_Patch:
-        Fix_Manifest(manifest_path, args.Spoof_PKG, args.Pine_Hook, Package_Name)
-    else:
-        if isFlutter and isFlutter_lib:
-            Patch_Flutter_SSL(decompile_dir, isAPKEditor)
+    Write_NSC(decompile_dir, isAPKEditor, args.CA_Certificate)
 
-        # ---------------- Smali Patching / Hook CoreX ----------------
-        if isCoreX and isPairip and isPairip_lib and Check_CoreX(decompile_dir, isAPKEditor):
-            M.shutil.rmtree(decompile_dir)
-            exit(1)
-
-        Smali_Patch(decompile_dir, smali_folders, isAPKEditor, args.CA_Certificate, args.Android_ID, isPairip, isPairip_lib, args.Spoof_PKG, args.Purchase, args.Remove_SS, Skip_Patch, args.Remove_USB, isCoreX)
-
-        if isCoreX and isPairip and isPairip_lib:
-            Hook_Core(args.input, decompile_dir, isAPKEditor, Package_Name)
-
-        # ---------------- Patch Manifest & Write Network Config ----------------
-        Fix_Manifest(manifest_path, args.Spoof_PKG, args.Pine_Hook, Package_Name)
-
-        Patch_Manifest(decompile_dir, manifest_path)
-
-        Write_NSC(decompile_dir, isAPKEditor, args.CA_Certificate)
-
-    # ---------------- Pubscale Patch ----------------
+    # ---------------- Pubscale Patch (FreeCoin / WolfCash) ----------------
     if args.Pubscale:
         apply_pubscale_patch(decompile_dir)
+
+    # ---------------- Pubscale w0 Randomize ----------------
+    if args.Pub:
+        apply_pub_patch(decompile_dir)
 
     # ---------------- Recompile APK ----------------
     Recompile_Apk(decompile_dir, apk_path, build_dir, isEmulator, isAPKEditor, Package_Name)
@@ -283,7 +257,7 @@ def EagleX_Main():
 
     print(f'\n{C.S} Time Spent {C.E} {C.G}︻デ═一 {C.PN}{M.time.time() - start_time:.2f} {C.CC}Seconds {C.G} ✔\n')
 
-    print(f'\n🚩 {C.CC}࿗ {C.OG}Jai Shree Ram {C.CC}࿗ 🚩\n     🛕🛕🙏🙏🙏🛕🛕\n')
+    print(f'\n🚩 {C.CC}࿗ {C.OG}Har Har Mahadev {C.CC}࿗ 🚩\n     🛕🛕🙏🙏🙏🛕🛕\n')
 
     if M.os.name == 'posix':
         M.subprocess.run(['termux-wake-unlock'])
