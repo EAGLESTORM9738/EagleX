@@ -57,7 +57,8 @@ class CustomArgumentParser(M.argparse.ArgumentParser):
   -pkg, {C.C}--Spoof_PKG     {C.Y} ➸ {C.G}Spoof Package Detection {C.OG}
   -x, {C.C}--Hook_CoreX      {C.Y} ➸ {C.G}Hook CoreX Flag: {C.OG}-p -x {C.P}( Only For [ arm64 ] ) {C.OG}
   -fpub, {C.C}--Pubscale      {C.Y} ➸ {C.G}Pubscale Patch ( FreeCoin / WolfCash ) {C.OG}
-  -Rpub, {C.C}--Pub           {C.Y} ➸ {C.G}Pubscale Patch ( FreeCoin / WolfCash ) {C.OG}"""
+  -Rpub, {C.C}--Pub           {C.Y} ➸ {C.G}Pubscale Patch ( FreeCoin / WolfCash ) {C.OG}
+  -dia, {C.C}--Diamond       {C.Y} ➸ {C.G}DiamondWala Vpn & Root detection bypass {C.OG}"""
         )
 
         user_input = input(f"\n\n{C.B}[ {C.P}* {C.B}] {C.C} Do See Example\n{C.G}  |\n  └──── {C.CC}~ y / Exit to Enter {C.G}$ : {C.Y}")
@@ -83,7 +84,11 @@ class CustomArgumentParser(M.argparse.ArgumentParser):
 {C.INFO} Pubscale Patch ( FreeCoin / WolfCash ) Flag: {C.OG}-fpub{EX}-fpub
 
 
-{C.INFO} Pubscale Patch ( FreeCoin / WolfCash ) Flag: {C.OG}-Rpub{EX}-Rpub\n"""
+{C.INFO} Pubscale Patch ( FreeCoin / WolfCash ) Flag: {C.OG}-Rpub{EX}-Rpub
+
+{Tag.replace("Tag", "Diamond Patch")}
+
+{C.INFO} DiamondWala Vpn & Root detection bypass Flag: {C.OG}-dia{EX}-dia\n"""
             )
 
         else:
@@ -195,6 +200,13 @@ def parse_arguments():
     parser.add_argument(
         '-Rpub',
         '--Pub',
+        action='store_true',
+        help=M.argparse.SUPPRESS
+    )
+
+    parser.add_argument(
+        '-dia',
+        '--Diamond',
         action='store_true',
         help=M.argparse.SUPPRESS
     )
